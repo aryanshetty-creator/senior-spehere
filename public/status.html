@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chatbot Status</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; background: #f0f0f0; }
+        .container { max-width: 800px; margin: 0 auto; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .status-card { margin: 20px 0; padding: 20px; border-radius: 8px; border-left: 4px solid #007bff; background: #f8f9fa; }
+        .success { border-left-color: #28a745; background: #d4edda; }
+        .error { border-left-color: #dc3545; background: #f8d7da; }
+        .warning { border-left-color: #ffc107; background: #fff3cd; }
+        .test-button { padding: 12px 24px; margin: 10px; background: #007bff; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 16px; }
+        .test-button:hover { background: #0056b3; }
+        .log { background: #000; color: #0f0; padding: 15px; font-family: monospace; font-size: 12px; height: 300px; overflow-y: auto; border-radius: 4px; margin: 20px 0; }
+        .links { margin: 20px 0; }
+        .links a { display: inline-block; margin: 10px; padding: 10px 20px; background: #6c757d; color: white; text-decoration: none; border-radius: 4px; }
+        .links a:hover { background: #545b62; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🤖 Elderly Companion Chatbot - Status Page</h1>
+        
+        <div class="status-card" id="serverStatus">
+            <h3>🖥️ Server Status</h3>
+            <p id="serverStatusText">Checking server connection...</p>
+        </div>
+        
+        <div class="status-card" id="socketStatus">
+            <h3>🔌 Socket.IO Status</h3>
+            <p id="socketStatusText">Checking Socket.IO connection...</p>
+        </div>
+        
+        <div class="status-card" id="appStatus">
+            <h3>📱 Application Status</h3>
+            <p id="appStatusText">Checking application files...</p>
+        </div>
+        
+        <div class="status-card">
+            <h3>🧪 Test Controls</h3>
+            <button class="test-button" onclick="testMainApp()">Test Main App</button>
+            <button class="test-button" onclick="testMinimal()">Test Minimal</button>
+            <button class="test-button" onclick="testSocket()">Test Socket</button>
+            <button class="test-button" onclick="clearLog()">Clear Log</button>
+        </div>
+        
+        <div class="status-card">
+            <h3>🔗 Quick Links</h3>
+            <div class="links">
+                <a href="/" target="_blank">Main Application</a>
+                <a href="/test-minimal.html" target="_blank">Minimal Test</a>
+                <a href="/test-diagnostic.html" target="_blank">Diagnostic Test</a>
+                <a href="/test-main-app.html" target="_blank">App Test</a>
+            </div>
+        </div>
+        
+        <div class="status-card">
+            <h3>📋 Debug Log</h3>
+            <div class="log" id="log"></div>
+        </div>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+        const log = document.getElementById('log');
+        const serverStatus = document.getElementById('serverStatus');
+        const socketStatus = document.getElementById('socketStatus');
+        const appStatus = document.getElementById('appStatus');
+        const serverStatusText = document.getElementById('serverStatusText');
+        const socketStatusText = document.getElementById('socketStatusText');
+        const appStatusText = document.getElementById('appStatusText');
+        
+        function addLog(msg) {
+            const timestamp = new Date().toLocaleTimeString();
+            log.innerHTML += `${timestamp}: ${msg}<br>`;
+            log.scrollTop = log.scrollHeight;
+            console.log(msg);
+        }
+        
+        function setStatus(element, text, type) {
+            element.className = `status-card ${type}`;
+            const textElement = element.querySelector('p');
+            textElement.textContent = text;
+        }
+        
+        function clearLog() {
+            log.innerHTML = '';
+        }
+        
+        // Test server connection
+        async function testServer() {
+            addLog('🖥️ Testing server connection...');
+            try {
+                const response = await fetch('/');
+                if (response.ok) {
+                    addLog('✅ Server is responding');
+                    setStatus(serverStatus, 'Server is running and responding normally', 'success');
+                    return true;
+                } else {
+                    addLog(`❌ Server error: ${response.status}`);
+                    setStatus(serverStatus, `Server error: ${response.status}`, 'error');
+                    return false;
+                }
+            } catch (error) {
+                addLog(`❌ Server connection failed: ${error.message}`);
+                setStatus(serverStatus, `Connection failed: ${error.message}`, 'error');
+                return false;
+            }
+        }
+        
+        // Test Socket.IO connection
+        function testSocketIO() {
+            addLog('🔌 Testing Socket.IO connection...');
+            return new Promise((resolve) => {
+                try {
+                    const socket = io();
+                    const userId = 'status-test-' + Date.now();
+                    
+                    const timeout = setTimeout(() => {
+                        addLog('❌ Socket.IO connection timeout');
+                        setStatus(socketStatus, 'Socket.IO connection timeout', 'error');
+                        resolve(false);
+                    }, 5000);
+                    
+                    socket.on('connect', () => {
+                        clearTimeout(timeout);
+                        addLog('✅ Socket.IO connected successfully');
+                        setStatus(socketStatus, 'Socket.IO is working correctly', 'success');
+                        socket.emit('join', userId);
+                        
+                        // Test message sending
+                        socket.emit('message', {
+                            message: 'Status test message',
+                            userId: userId
+                        });
+                        
+                        socket.disconnect();
+                        resolve(true);
+                    });
+                    
+                    socket.on('error', (error) => {
+                        clearTimeout(timeout);
+                        addLog(`❌ Socket.IO error: ${error.message}`);
+                        setStatus(socketStatus, `Socket.IO error: ${error.message}`, 'error');
+                        resolve(false);
+                    });
+                    
+                } catch (error) {
+                    addLog(`❌ Socket.IO initialization failed: ${error.message}`);
+                    setStatus(socketStatus, `Socket.IO failed: ${error.message}`, 'error');
+                    resolve(false);
+                }
+            });
+        }
+        
+        // Test application files
+        async function testAppFiles() {
+            addLog('📱 Testing application files...');
+            const files = ['/app.js', '/style.css', '/index.html'];
+            let allGood = true;
+            
+            for (const file of files) {
+                try {
+                    const response = await fetch(file);
+                    if (response.ok) {
+                        addLog(`✅ ${file} - OK`);
+                    } else {
+                        addLog(`❌ ${file} - Error ${response.status}`);
+                        allGood = false;
+                    }
+                } catch (error) {
+                    addLog(`❌ ${file} - Failed: ${error.message}`);
+                    allGood = false;
+                }
+            }
+            
+            if (allGood) {
+                setStatus(appStatus, 'All application files are accessible', 'success');
+            } else {
+                setStatus(appStatus, 'Some application files have issues', 'error');
+            }
+            
+            return allGood;
+        }
+        
+        // Test functions for buttons
+        function testMainApp() {
+            addLog('🧪 Opening main application...');
+            window.open('/', '_blank');
+        }
+        
+        function testMinimal() {
+            addLog('🧪 Opening minimal test...');
+            window.open('/test-minimal.html', '_blank');
+        }
+        
+        function testSocket() {
+            testSocketIO();
+        }
+        
+        // Run initial tests
+        async function runInitialTests() {
+            addLog('🚀 Starting status checks...');
+            
+            const serverOk = await testServer();
+            if (serverOk) {
+                await testAppFiles();
+                await testSocketIO();
+            }
+            
+            addLog('✅ Status checks completed');
+        }
+        
+        // Auto-run tests when page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            addLog('📄 Status page loaded');
+            setTimeout(runInitialTests, 500);
+        });
+    </script>
+</body>
+</html>

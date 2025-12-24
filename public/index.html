@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Companion Chat</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-heart"></i>
+                    <span>Companion</span>
+                </div>
+                <div class="header-actions">
+                    <button class="btn-icon" id="settingsBtn" title="Settings">
+                        <i class="fas fa-cog"></i>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Chat Area -->
+        <main class="main-content">
+            <div class="chat-container">
+                <div class="chat-messages" id="chatMessages">
+                    <div class="welcome-message">
+                        <div class="welcome-icon">
+                            <i class="fas fa-heart"></i>
+                        </div>
+                        <h2>Hello there!</h2>
+                        <p>I'm here to chat and keep you company. How are you feeling today?</p>
+                    </div>
+                </div>
+                
+                <div class="chat-input-container">
+                    <div class="input-wrapper">
+                        <input type="text" id="messageInput" placeholder="Type your message or click the microphone to speak..." autocomplete="off">
+                        <div class="input-actions">
+                            <button class="btn-icon voice-btn" id="voiceBtn" title="Voice input - Click to speak">
+                                <i class="fas fa-microphone"></i>
+                            </button>
+                            <button class="btn-icon stop-speech-btn" id="stopSpeechBtn" title="Stop speaking" style="display: none;">
+                                <i class="fas fa-volume-mute"></i>
+                            </button>
+                            <button class="btn-primary" id="sendBtn">
+                                <i class="fas fa-paper-plane"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Settings Panel -->
+        <div class="settings-panel" id="settingsPanel">
+            <div class="settings-header">
+                <h3>Settings</h3>
+                <button class="btn-icon" id="closeSettings">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <div class="settings-content">
+                <div class="setting-group">
+                    <label for="userName">Your Name</label>
+                    <input type="text" id="userName" placeholder="What should I call you?">
+                </div>
+
+                <div class="setting-group">
+                    <label>Voice Features</label>
+                    <div class="toggle-group">
+                        <label class="toggle">
+                            <input type="checkbox" id="voiceEnabled">
+                            <span class="toggle-slider"></span>
+                            <span class="toggle-label">Enable voice responses (Hear bot replies)</span>
+                        </label>
+                        <div class="voice-test-section">
+                            <button class="btn-secondary" id="testVoiceBtn" onclick="app.testVoice()">
+                                <i class="fas fa-volume-up"></i> Test Voice
+                            </button>
+                            <small>Click to hear a sample voice response</small>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="setting-group">
+                    <label>Text Size</label>
+                    <div class="radio-group">
+                        <label class="radio">
+                            <input type="radio" name="fontSize" value="normal" checked>
+                            <span class="radio-mark"></span>
+                            <span>Normal</span>
+                        </label>
+                        <label class="radio">
+                            <input type="radio" name="fontSize" value="large">
+                            <span class="radio-mark"></span>
+                            <span>Large</span>
+                        </label>
+                        <label class="radio">
+                            <input type="radio" name="fontSize" value="extra-large">
+                            <span class="radio-mark"></span>
+                            <span>Extra Large</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="setting-group">
+                    <label>Emergency Contact</label>
+                    <input type="text" id="emergencyName" placeholder="Contact name" value="Emergency Support">
+                    <input type="tel" id="emergencyPhone" placeholder="Phone number" value="9740100624">
+                    <button class="btn-secondary" id="saveEmergencyBtn">Save Contact</button>
+                </div>
+
+                <div class="emergency-section">
+                    <button class="btn-emergency" id="emergencyBtn">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        Emergency Help
+                    </button>
+                    <button class="btn-notify" id="notifyBtn">
+                        <i class="fas fa-bell"></i>
+                        Send Notification
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Overlay -->
+        <div class="overlay" id="overlay"></div>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
